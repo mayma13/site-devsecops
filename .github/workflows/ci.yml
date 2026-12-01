@@ -25,3 +25,23 @@ jobs:
           path: dist/
           if-no-files-found: error
           retention-days: 7
+
+  deploy-surge:
+    needs: build-site
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: site-dist
+          path: dist
+      - name: Publier sur Surge
+        env:
+          SURGE_TOKEN: ${{ secrets.SURGE_TOKEN }}
+        run: |
+          test -n "$SURGE_TOKEN" || { echo "Secret SURGE_TOKEN manquant"; exit 1; }
+          test -f dist/index.html
+          npx --yes surge@0.58.1 ./dist mayma13-devsecops-lab6.surge.sh
